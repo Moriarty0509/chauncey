@@ -127,22 +127,7 @@ header{height:max(610px,100svh);--top:clamp(168px,23svh,210px)}
 </div>
 
 </template>
-<audio id="bgm" loop></audio><script>
-function melody(){
- const rate=22050,n=rate*32,buf=new ArrayBuffer(44+n*2),a=new Int16Array(buf,44),head=new DataView(buf);
- Array.from('RIFF    WAVEfmt     ').forEach((v,i)=>head.setUint8(i,v.charCodeAt(0)));
- head.setUint32(4,36+2*n,true);head.setUint32(16,16,true);
- head.setUint16(20,1,true);head.setUint16(22,1,true);head.setUint32(24,rate,true);head.setUint32(28,rate*2,true);head.setUint16(32,2,true);head.setUint16(34,16,true);head.setUint32(36,0x64617461);head.setUint32(40,n*2,true);
- function note(t,k,v){let w=2*Math.PI*440*2**((k-69)/12)/rate;
- for(let i=0;i<rate*3;i++){let x=i/rate,z=w*i;a[(Math.floor(rate*t)+i)%n]+=v*Math.min(1,x*120)*Math.exp(-2*x)*(Math.sin(z)+.21*Math.sin(z*2.002)+.09*Math.sin(z*4.01)*Math.exp(-5*x))}}
- const tune=[[76,79,83,81,79],[74,71,74,79,78],[76,72,76,81,83],[84,81,79,76,72],[77,81,84,88,86],[83,79,74,77,79],[76,79,84,83,79],[74,71,74,79,74]];
- [[48,55,64],[43,55,59],[45,52,60],[41,48,57],[50,57,65],[43,50,59],[48,55,64],[43,50,62]].forEach((ch,j)=>{
- for(let k=0;k<8;k++)note(j*4+k*.5,ch[[0,1,2,1][k%4]],3200);
- tune[j].forEach((v,k)=>note(j*4+[0,.75,1.5,2,3][k],v,5100))});
- return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
-}
-
-// 飘落爱心
+<audio id="bgm" loop preload="none" src="./music1.mp3"></audio><script>
 function createHeart() {
     const heart = document.createElement('div');
     heart.className = 'floating-heart';
@@ -156,7 +141,7 @@ function createHeart() {
 
 const el=id=>document.getElementById(id),toggle=el('toggle'),music=el('music'),audio=el('bgm');
 music.onclick=async()=>{if(!audio.paused){audio.pause();music.textContent='♫　播放音乐';return}
-try{if(!audio.src)audio.src=melody();await audio.play();music.textContent='Ⅱ　暂停音乐'}catch{music.textContent='音乐暂不可用'}}
+try{await audio.play();music.textContent='Ⅱ　暂停音乐'}catch{music.textContent='音乐暂不可用'}}
 const mail=el('mail'),unlock=new Date(2026,11,25).getTime();
 mail.onclick=()=>{
 if(Date.now()<unlock){el('seal').textContent='12 月 25 日零点见';return}
