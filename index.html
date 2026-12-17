@@ -106,14 +106,75 @@ header{height:max(610px,100svh);--top:clamp(168px,23svh,210px)}
 #mail.open i:after{display:none}
 .container{margin-top:24px}
 @media(min-width:700px){header{--top:225px}}
+</style><style>#mail i{transition:box-shadow .6s}
+#mail.open i{box-shadow:0 -10px 20px #fff7c8,0 -28px 64px 14px #ffc468}
+#mail.open i:before{transition-delay:.45s}
+#mail.open i:after{display:block;opacity:0;transition:opacity .4s}
+#mail.open i b{position:absolute;inset:0;background:linear-gradient(transparent,#fffde3);clip-path:polygon(0 0,50% 56%,100% 0,50% 69%);filter:drop-shadow(0 0 5px gold)}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:none;padding:0}
+#vault{width:100%;max-width:none;height:100%;max-height:none;overflow:hidden;background:transparent;color:#ffe6ad;--unit:min(92vw,64svh,540px)}
+#vault::backdrop{background:transparent}
+#vault[open]{display:grid;place-items:center}
+#sky,#lights,#forest{position:absolute;inset:0;pointer-events:none}
+#sky{background:radial-gradient(ellipse at 50% 11%,#305278,transparent 48%),linear-gradient(#030d23,#122949 62%,#52708e);animation:appear 1.45s 1.65s both}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+#moon{position:absolute;top:5%;width:min(15vw,9svh,88px);aspect-ratio:1;border-radius:100%;background:radial-gradient(ellipse at 27% 35%,#e4c48c55 0 8%,transparent 9%),radial-gradient(ellipse at 65% 78%,#e0b57740 0 10%,transparent 11%),radial-gradient(circle at 39% 33%,#fffef1,#fff2c2 60%,#edc990);box-shadow:0 0 20px #fff6c5aa,0 0 78px 26px #ffdf9966;animation:rise 2.3s .74s both}
+@keyframes rise{from{transform:translateY(77vh) scale(.32);opacity:0}22%{opacity:1}to{transform:none}}
+#lights i{position:absolute;border-radius:100%;background:#fff6d5;box-shadow:0 0 7px #ffe8ad;animation:appear .7s var(--wait) both}
+#lights .spark{clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+#forest{top:auto;width:100%;height:42%;animation:appear 1s 2.4s both}
+#case{position:relative;width:var(--unit);margin-top:8svh;text-align:center;animation:arrive 1.05s 3.8s both}
+@keyframes arrive{from{opacity:0;transform:translateY(35px) scale(.93)}to{opacity:1;transform:none}}
+#case h3{font:normal clamp(18px,3svh,28px) SimSun,serif;letter-spacing:.28em;text-shadow:0 2px 12px #ffca7377;margin:0 0 2.8svh}
+#case h3:before,#case h3:after{content:'✦';font-size:.52em;vertical-align:middle;margin:0 1em}
+#shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--unit)*.019);padding:3%;background:repeating-linear-gradient(95deg,#fff2cc08 1px,transparent 4px 8px),linear-gradient(100deg,#613524,#ac7144,#6d3a24 60%,#9c6338);border-radius:6px;border:2px solid #c68c53;box-shadow:inset 0 0 0 4px #4c291e,0 20px 45px #01091d99;position:relative}
+#shelves:before,#shelves:after{content:'';position:absolute;left:-1.8%;width:103.6%;height:3.4%;border-radius:5px;background:linear-gradient(#f9d79a,#a45e32 32%,#63351e 70%,#dda969 74%,#47201a);box-shadow:0 4px 6px #200b0788}
+#shelves:before{top:-1%}#shelves:after{bottom:-1%}
+#shelves button{aspect-ratio:1.15;padding:0;min-width:0;border-radius:3px;position:relative;justify-content:center;align-items:end;background:radial-gradient(ellipse at bottom,#98613c,#392021 82%);border:1px solid #49281c;box-shadow:inset 0 8px 14px #190e13aa,0 2px #e1ad71;cursor:default}
+#shelves button:disabled{opacity:1}
+#shelves button:first-child{background:radial-gradient(ellipse,#ffe9ac,#d8873b 48%,#582620);box-shadow:inset 0 0 14px #723518,0 0 14px #ffcd74;cursor:pointer}
+#shelves svg{width:94%;height:100%;overflow:visible;filter:drop-shadow(0 4px 2px #17090499);transition:transform .4s}
+#shelves button:enabled:hover svg{transform:translateY(-4%)}
+#shelves button:focus-visible{outline:3px solid ivory}
+.lid{transform-origin:50% 45%;transition:transform .6s}
+.unwrapped .lid{transform:translateY(-24px) rotate(-13deg)}
+#case p{font-size:14px;color:#ffe9bf;margin:2.5svh 0 0;letter-spacing:2px}
+#leave,#skip{position:absolute;top:max(10px,env(safe-area-inset-top));font-size:13px;padding:0 12px}
+#leave{left:3%}#skip{right:3%}
+[hidden]{display:none!important}
+#vault.done *{animation-delay:0s;animation-duration:0s}
+#reading{background:none;width:min(100%,840px);max-width:100%;max-height:100dvh;overflow:auto;color:#4a2c2a}
+#reading::backdrop{background:#030917ce;backdrop-filter:blur(7px)}
+#reading[open]{animation:arrive .65s both}
+#reading .container{margin:0 auto 24px}
+#back{display:flex;position:sticky;top:8px;margin:12px auto;z-index:4;background:#142943}
+@media(orientation:landscape) and (max-height:540px){#vault{--unit:70svh}#moon{left:15%;top:22%}#case{margin:0}}
+@media(prefers-reduced-motion:reduce){#reading[open],#vault *{animation:none!important;transition:none!important}}
+</style><style>
+#case p{font:italic clamp(15px,2svh,19px)/1.45 Georgia,serif;letter-spacing:.35px;text-wrap:balance;text-shadow:0 1px 5px #020d22}
+#reading{max-height:100vh;max-height:100dvh}
+#reading::backdrop{background:linear-gradient(#07172980,#051127a8),url('./changsha.jpg') center/cover;backdrop-filter:none}
+#reading .container{--cover:min(90vw,525px);background:linear-gradient(transparent 77%,#fff5df) center top/100% var(--cover) no-repeat,url('./changsha.jpg') center top/100% auto no-repeat,#fff5df;padding-top:var(--cover);overflow:hidden}
+#reading .container{background-image:linear-gradient(transparent 77%,#fff5df),linear-gradient(transparent var(--cover),#fff5df var(--cover)),url('./changsha.jpg');background-size:100% var(--cover),100% 100%,100% auto;background-position:center top,center top,center calc(min(0px,525px - 90vw) * .55)}
+@media(min-width:848px){#reading .container{background-position:center top,center top,center -184px}}
+#letter h1{margin:0 auto 24px;text-shadow:0 0 8px #fff8eb,0 0 16px #fff8eb}
+#letter h1:before{content:'2026.11.08';font:16px Georgia;letter-spacing:2px;color:#61371e}
+@media(orientation:landscape) and (max-height:540px){#case p{font-size:13px;margin-top:10px}}
 </style></head>
 <body>
 <header><canvas id="night" aria-hidden="true"></canvas>
 <nav><button id="toggle">暂停飘雪</button><button id="music">♫　播放音乐</button></nav>
 <h2>Christmas Memory Tree</h2><div id="clock"></div>
 <canvas id="tree" tabindex="0" aria-label="拖动旋转，双指或滚轮缩放，轻点亮灯"></canvas>
-<button id="mail"><i aria-hidden="true"></i><span id="seal">圣诞节开启</span></button></header>
+<button id="mail"><i aria-hidden="true"><b></b></i><span id="seal">打开信封</span></button></header>
 <canvas id="snow" aria-hidden="true"></canvas>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<div id="sky"></div><div id="lights" aria-hidden="true"></div><div id="moon"></div>
+<svg id="forest" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+<section id="case"><h3 id="vaultTitle">星夜礼物柜</h3><div id="shelves"></div><p id="caption" aria-live="polite">The world is ready to receive your talents---Don't hold back</p></section>
+<button id="leave">‹ 回到树下</button><button id="skip">跳过动画</button></dialog>
+<dialog id="reading" aria-label="长沙碎碎念"><button id="back">‹ 返回礼物柜</button></dialog>
 <template id="paper"><div class="container" id="letter">
     <h1>长沙碎碎念</h1>
     <p>Dear <span class="highlight">乖乖</span>：</p>
@@ -142,14 +203,67 @@ function createHeart() {
 const el=id=>document.getElementById(id),toggle=el('toggle'),music=el('music'),audio=el('bgm');
 music.onclick=async()=>{if(!audio.paused){audio.pause();music.textContent='♫　播放音乐';return}
 try{await audio.play();music.textContent='Ⅱ　暂停音乐'}catch{music.textContent='音乐暂不可用'}}
-const mail=el('mail'),unlock=new Date(2026,11,25).getTime();
+const vault=el('vault'),reading=el('reading'),shelves=el('shelves'),mail=el('mail'),skip=el('skip');
+const palette=[['#ef5343','#8e101e'],['#489282','#103b39'],['#738cbb','#223254'],['#c18b50','#74412a'],['#a85d7e','#582237'],['#557f9e','#18354d'],['#627c57','#273624'],['#a36656','#60282a'],['#8980ae','#3e3557']];
+palette.forEach(([light,dark],i)=>{
+ const box=document.createElement('button'),w=30+i*7%13,y=43+i*11%12;
+ box.disabled=i!==0;box.setAttribute('aria-label',i?'第'+(i+1)+'份礼物，尚未开放':'打开长沙碎碎念');
+ box.innerHTML=`<svg aria-hidden="true" viewBox="0 0 120 100">
+ <defs><linearGradient id="wrap${i}" x2=".85" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+ <pattern id="pat${i}" width="14" height="14" patternUnits="userSpaceOnUse">${['<path fill="#ffeba1" d="M7 2l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>','<path stroke="#ffdead" d="M0 0L14 14M14 0L0 14"/>','<circle cx="7" cy="7" r="2" fill="#fff3cf"/>'][i%3]}</pattern>
+ <linearGradient id="gold${i}"><stop stop-color="#ab6027"/><stop offset=".33" stop-color="#ffe9a8"/><stop offset=".7" stop-color="#e6a349"/><stop offset="1" stop-color="#fff0ae"/></linearGradient></defs>
+ <ellipse cx="60" cy="92" rx="47" ry="5" fill="#1b0807" opacity=".55"/>
+ <g fill="url(#wrap${i})"><rect x="${60-w}" y="${y}" width="${w*2}" height="${92-y}" rx="3"/>
+ <rect x="${60-w}" y="${y}" width="${w*2}" height="${92-y}" fill="url(#pat${i})" opacity=".34"/>
+ <rect x="53" y="${y}" width="14" height="${92-y}" fill="url(#gold${i})"/>
+ <path d="M${60-w} ${y}h${2*w}v7h-${2*w}Z" fill="#270e1644"/>
+ <g class="lid"><g transform="translate(60 ${y})">
+ <rect x="-${w+3}" y="-13" width="${2*w+6}" height="15" rx="2" stroke="${light}"/>
+ <path d="M-7 -13H7V2H-7Z" fill="url(#gold${i})"/>
+ <path fill="none" stroke="url(#gold${i})" stroke-width="6" d="M0 -14C-36 -11 -32 -48 0 -14C32 -48 36 -11 0 -14Z"/>
+ <path fill="url(#gold${i})" d="M0 -17Q-10 -18 -24 -4L-16 -6L-14 1ZM0 -17Q10 -18 24 -4L16 -6L14 1Z"/>
+ <circle cy="-16" r="6" fill="#ffdf8b"/></g></g></g>
+ ${i?'<g transform="translate(60 73)"><path d="M-5 0V-6a5 5 0 0 1 10 0V0" stroke="#fff0bd" stroke-width="3" fill="none"/><rect x="-9" y="-2" width="18" height="14" rx="3" fill="#e9bd76" stroke="#794623"/><path d="M0 2v6" stroke="#492d22" stroke-width="3"/></g>':'<g transform="translate(60 66) rotate(-9)"><rect x="-15" y="-10" width="30" height="20" rx="2" fill="#fff2cb"/><path d="M-15 -9L0 2L15 -9" stroke="#ae6942" fill="none"/><circle r="4" fill="#ba292b"/></g>'}</svg>`;
+ shelves.append(box)
+});
+let rnd=97;const randomStar=()=> (rnd=rnd*16807%2147483647)/2147483647;
+for(let i=0;i<155;i++){
+ const star=document.createElement('i'),size=i%11?1+randomStar()*2:7+randomStar()*7;
+ star.style.cssText='left:'+randomStar()*100+'%;top:'+randomStar()*97+'%;width:'+size+'px;height:'+size+'px;--wait:'+(2.55+randomStar()*1.85)+'s';
+ if(size>6)star.className='spark';el('lights').append(star)
+}
+let forest='';
+for(const fill of ['#172d48','#091a31','#041024']){
+ for(let x=-10;x<1020;x+=9+randomStar()*19){
+ let h=30+randomStar()*125+Math.abs(x-500)*.24;
+ forest+='<path transform="translate('+x+' 300) scale('+h/100+')" fill="'+fill+'" d="M0 -100L-10 -65L-5 -68L-16 -45L-9 -48L-22 -21L-14 -25L-27 0H27L14 -25L22 -21L9 -48L16 -45L5 -68L10 -65Z"/>';
+ }}
+el('forest').innerHTML=forest;
+let intro,opening;
+const caption=el('caption'),quote=caption.textContent;
+const first=shelves.firstElementChild,calm=matchMedia('(prefers-reduced-motion: reduce)');
+function finish(){clearTimeout(intro);vault.classList.add('done');skip.hidden=true;shelves.inert=false;first.focus({preventScroll:true})}
 mail.onclick=()=>{
-if(Date.now()<unlock){el('seal').textContent='12 月 25 日零点见';return}
-if(!el('letter')){mail.classList.add('open');el('paper').after(el('paper').content.cloneNode(true))}
-setTimeout(()=>el('letter').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}),500)
+ if(vault.open)return;
+ caption.textContent=quote;mail.classList.add('open');skip.hidden=false;shelves.inert=true;vault.showModal();
+ if(calm.matches)finish();else intro=setTimeout(finish,4900)
 };
+skip.onclick=finish;
+el('leave').onclick=()=>vault.close();
+vault.onclose=()=>{clearTimeout(intro);clearTimeout(opening);first.classList.remove('unwrapped');mail.classList.remove('open');vault.classList.remove('done');mail.focus({preventScroll:true})};
+first.onclick=()=>{
+ if(first.classList.contains('unwrapped'))return;
+ first.classList.add('unwrapped');caption.textContent='长沙碎碎念 · 2026.11.08';
+ opening=setTimeout(()=>{
+ if(!vault.open)return;
+ if(!el('letter'))reading.append(el('paper').content.cloneNode(true));
+ reading.showModal();reading.scrollTop=0
+ },calm.matches?0:550)
+};
+el('back').onclick=()=>reading.close();
+reading.onclose=()=>{first.classList.remove('unwrapped');first.focus({preventScroll:true})};
+
 function tick(){
-if(Date.now()>=unlock){el('seal').textContent='打开来信';el('clock').textContent='✦ Merry Christmas ✦';return}
  const d=new Date(),y=d.getFullYear(),x=new Date(y,11,25);
  if(d.getMonth()===11&&d.getDate()===25){el('clock').textContent='✦ Merry Christmas ✦';return}
  if(d>x)x.setFullYear(y+1);
@@ -214,7 +328,7 @@ function frame(t){if(t-last>=32){draw(Math.min(60,t-last)/1000);last=t}id=reques
 function sync(){cancelAnimationFrame(id);toggle.textContent=active?'暂停飘雪':'开启飘雪';if(active&&!document.hidden)id=requestAnimationFrame(frame)}
 toggle.onclick=()=>{active=!active;sync()};
 document.addEventListener('visibilitychange',sync);
-setInterval(()=>{if(active&&!document.hidden)createHeart()},2600);
+setInterval(()=>{if(active&&!document.hidden&&!vault.open)createHeart()},2600);
 let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(paint,140)});
 el("tree").hidden=true;paint();sync()
 function tree(){
@@ -266,7 +380,7 @@ box.onpointerup=e=>{pts.delete(e.pointerId);if(!drag)until=performance.now()+125
 box.onwheel=e=>{e.preventDefault();scale(zoom-e.deltaY*.001)};
 box.onkeydown=e=>{if(e.key.startsWith('Arrow'))root.rotation.y+=e.key==='ArrowLeft'?-.35:.35;else if(['+','=','-'].includes(e.key))scale(zoom+(e.key==='-'?-.1:.1));else if(e.key==='Enter')until=performance.now()+1250};
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function render(t){requestAnimationFrame(render);if(document.hidden||t-prev<33||box.getBoundingClientRect().bottom<0)return;
+function render(t){requestAnimationFrame(render);if(vault.classList.contains("done")||document.hidden||t-prev<33||box.getBoundingClientRect().bottom<0)return;
 if(!pts.size&&!reduce)root.rotation.y+=Math.min(50,t-prev)*.00012;prev=t;
 let pulse=Math.max(0,(until-t)/1250);glow.size=.46+pulse*.86+(reduce?0:.05*Math.sin(t*.003));halo.scale.setScalar(1.6+pulse*2);star.rotation.y=-root.rotation.y;r.render(scene,cam)}
 resize();window.addEventListener('resize',resize);render(100);document.body.classList.add('ready')
