@@ -2,7 +2,7 @@
 
 ## 实现位置
 
-项目是原生 HTML、CSS、JavaScript，直接由 GitHub Pages 托管。无需 npm、构建工具或数据库。打开 index.html 搜索下列标识即可定位。末尾包含带 MIT 声明的压缩 Three.js r160，避免格式化整份文件。
+项目是原生 HTML、CSS、JavaScript，直接由 GitHub Pages 托管。无需 npm、构建工具或数据库。打开 index.html 搜索下列标识即可定位。原有 Three.js r160 和 MIT 声明已移至 three.r160.min.js。
 
 | 搜索词 | 修改位置 |
 | --- | --- |
@@ -24,7 +24,8 @@
 
 ## 首页雪景维护
 
-- 发布时将根目录的 `index.html` 和 `snow.js` 一起部署。脚本由 defer 加载，不需要安装依赖。
+- 发布时将根目录的 `index.html` 、`snow.js` 和 `three.r160.min.js` 一起部署。snow.js 通过 defer 启动，三维引擎在首屏绘制后独立加载，无需安装依赖。
+- 限速测试时检查雪花先于三维树绘制。阻止加载 three.r160.min.js，确认二维树、飘雪控制与信件仍可使用。
 - 在 index.html 的 amount、rate 输入框调整范围与初始值。snow.js 按 winter.home.v1 读取本地设置。检查默认值时用新的浏览器上下文。
 - resize() 按视口计算粒子上限，draw() 应用雪量、雪速和设备性能系数。雪晶纹理在初始化时生成，松林由 index.html 的 paint() 绘制。
 - 测试滑杆两端和刷新后的数值，检查暂停、恢复、系统减少动态效果及开信后返回。不要在公开仓库写入私密回忆。
@@ -51,7 +52,7 @@
 在开发分支运行 git status 和 git diff --stat。只暂存这次需要发布的文件，例如：
 
 ```sh
-git add index.html snow.js README.md DEVELOPMENT.md CHANGELOG.md
+git add index.html snow.js three.r160.min.js README.md DEVELOPMENT.md CHANGELOG.md
 git diff --cached --stat
 git commit -m "Update Christmas memory scene"
 git push -u origin HEAD

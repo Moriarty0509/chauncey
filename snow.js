@@ -7,7 +7,7 @@
   const key = 'winter.home.v1';
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
-  let state = reduced.matches ? 'off' : 'on';
+  let state = reduced.matches ? 'paused' : 'on';
   const toggle = $('toggle'), menu = $('modes'), pause = $('pauseSnow');
   const drifts = $('drifts'), breeze = $('breeze');
   drifts.checked = saved?.drifts !== false;
@@ -150,7 +150,7 @@
     const oldW=w,oldH=h;
     w=canvas.clientWidth; h=canvas.clientHeight;
     mobile=w<760 || matchMedia('(pointer:coarse)').matches;
-    const d=Math.min(devicePixelRatio || 1,mobile?1.75:1.6,Math.sqrt(3200000/(w*h)));
+    const d=Math.min(devicePixelRatio || 1,mobile?1.25:1.6,Math.sqrt(3200000/(w*h)));
     canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
     ctx.setTransform(d,0,0,d,0,0);
     limit=Math.min(mobile?245:480,Math.max(145,Math.sqrt(w*h)*.39));
@@ -269,16 +269,18 @@
   }
   function sync() {
     cancelAnimationFrame(frame); last=0;
-    toggle.textContent='❄ '+(state==='off'?'开启飘雪':state==='paused'?'已暂停':'极光雪夜')+' ▾';
+    toggle.textContent='❄ '+(state==='paused'?'已暂停':'极光雪夜')+' ▾';
     pause.textContent=state==='on'?'暂停飘雪':'继续飘雪';
-    canvas.style.visibility=vault.open || state==='off'?'hidden':'visible';
-    if(vault.open || document.hidden || state==='off') return;
+    canvas.style.visibility=vault.open ?'hidden':'visible';
+    if(vault.open || document.hidden) return;
     draw(0);
     if(state==='on') frame=requestAnimationFrame(animate);
   }
   new MutationObserver(sync).observe(vault,{attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',sync);
-  reduced.addEventListener('change',()=>{ if(reduced.matches){ state='off'; sync(); } });
+  const motionChanged=()=>{ state=reduced.matches?'paused':'on'; sync(); };
+  if(reduced.addEventListener) reduced.addEventListener('change',motionChanged);
+  else reduced.addListener(motionChanged);
   let timer;
   window.addEventListener('resize',()=>{ clearTimeout(timer); timer=setTimeout(resize,120); });
   resize();
