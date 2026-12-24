@@ -6,8 +6,8 @@
 
 | 搜索词 | 修改位置 |
 | --- | --- |
-| tick() | 按设备当地日期计算圣诞倒计时，12 月 25 日显示祝福 |
-| paint()、draw(dt)、sync() | 二维松林、降级树、飘雪与暂停 |
+| snow.js 中的 make、draw、sync | 首页雪景参数、运动和暂停。memories 留空时不启用收集与雪花 CY。 |
+| paint() | 二维松林和降级树 |
 | #meteors、@keyframes shoot | 流星起点、延迟和轨迹 |
 | tree()、particle() | WebGL 树、点云起点和心形终点 |
 | strokes of CY | 字母坐标。目标 z 大于 .45 标识文字粒子，与着色器判断配套修改 |
@@ -18,6 +18,13 @@
 | id="paper"、#reading、#letter h1:before | 原信模板、海报背景与信纸日期。日期另见第一格点击逻辑 |
 | music.onclick、id="bgm" | 播放、暂停及音频路径 |
 
+## 首页雪景维护
+
+- 发布时将根目录的 `index.html` 和 `snow.js` 一起部署。脚本由 defer 加载，不需要安装依赖。
+- 在 index.html 的 amount、rate 输入框调整范围与初始值。snow.js 按 winter.home.v1 读取本地设置。检查默认值时用新的浏览器上下文。
+- resize() 按视口计算粒子上限，draw() 应用雪量、雪速和设备性能系数。雪晶纹理在初始化时生成，松林由 index.html 的 paint() 绘制。
+- 测试滑杆两端和刷新后的数值，检查暂停、恢复、系统减少动态效果及开信后返回。不要在公开仓库写入私密回忆。
+
 ## 待确认的方向
 
 1. 第二至第九格尚无内容。以后增加礼物时，同时配置按钮文案、可用状态、点击动作与返回逻辑。
@@ -26,7 +33,7 @@
 
 ## 回归检查
 
-- 桌面和手机宽度下看首屏，慢网时倒计时、飘雪先出现。关闭 WebGL 后仍能读信。
+- 桌面和手机宽度下看首屏，确认没有倒计时，验证极光雪夜、雪量雪速滑杆、刷新后设置记忆和暂停恢复，开信后首页雪景应停止。关闭 WebGL 后仍能读信。
 - 拖动、缩放、点击星星。确认 CY 清晰、自动复原、可重复触发，拖动不会误触。
 - 验证暂停飘雪、音乐默认静音、手动播放和暂停。查看网络面板是否出现资源 404。
 - 分别完整观看和跳过开信动画。核对英文寄语、第一格日期、海报、正文、落款及另外八格锁定状态。
@@ -37,7 +44,7 @@
 在开发分支运行 git status 和 git diff --stat。只暂存这次需要发布的文件，例如：
 
 ```sh
-git add index.html CHANGELOG.md
+git add index.html snow.js README.md DEVELOPMENT.md CHANGELOG.md
 git diff --cached --stat
 git commit -m "Update Christmas memory scene"
 git push -u origin HEAD
