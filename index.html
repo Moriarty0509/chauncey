@@ -161,12 +161,20 @@ dialog{border:none;padding:0}
 #letter h1{margin:0 auto 24px;text-shadow:0 0 8px #fff8eb,0 0 16px #fff8eb}
 #letter h1:before{content:'2026.11.08';font:16px Georgia;letter-spacing:2px;color:#61371e}
 @media(orientation:landscape) and (max-height:540px){#case p{font-size:13px;margin-top:10px}}
+</style><style>
+#meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#meteors i{position:absolute;left:var(--x);top:var(--y);width:clamp(80px,14vw,190px);height:2px;background:linear-gradient(90deg,#fffbd9,#b5e1ff99 18%,transparent);transform-origin:left;opacity:0;animation:shoot 13s linear infinite;animation-delay:var(--delay)}
+#meteors i:before{content:"";position:absolute;left:-2px;top:-1px;width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 0 6px 2px #fff6ca,0 0 14px 4px #8cd9ff}
+@keyframes shoot{0%{opacity:0;transform:rotate(-29deg) translateX(0) scaleX(.1)}2%{opacity:1}7%{opacity:.85}11%,100%{opacity:0;transform:rotate(-29deg) translateX(-48vmax) scaleX(1.15)}}
+@media(prefers-reduced-motion:reduce){#meteors{display:none}}
+body:has(#vault[open]) #meteors i{animation-play-state:paused}
 </style></head>
 <body>
 <header><canvas id="night" aria-hidden="true"></canvas>
+<div id="meteors" aria-hidden="true"><i style="--x:104%;--y:17%;--delay:.2s"></i><i style="--x:53%;--y:21%;--delay:4.8s"></i><i style="--x:99%;--y:34%;--delay:9.2s"></i></div>
 <nav><button id="toggle">暂停飘雪</button><button id="music">♫　播放音乐</button></nav>
 <h2>Christmas Memory Tree</h2><div id="clock"></div>
-<canvas id="tree" tabindex="0" aria-label="拖动旋转，双指或滚轮缩放，轻点亮灯"></canvas>
+<canvas id="tree" tabindex="0" aria-label="拖动旋转，双指或滚轮缩放，点击树顶星星或按回车让粒子汇聚成爱心"></canvas>
 <button id="mail"><i aria-hidden="true"><b></b></i><span id="seal">打开信封</span></button></header>
 <canvas id="snow" aria-hidden="true"></canvas>
 <dialog id="vault" aria-labelledby="vaultTitle">
@@ -342,47 +350,154 @@ function batch(g,m,n,make){
  for(let i=0;i<n;i++){obj.rotation.set(0,0,0);obj.scale.setScalar(1);let tint=make(i);obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,color.set(tint))}
  root.add(mesh);return mesh
 }
-const mat=new T.MeshStandardMaterial({flatShading:true});
-batch(new T.ConeGeometry(1,1,7),mat,11,i=>{
- let s=.26+i*.118;obj.position.set(0,2-i*.421,0);obj.scale.set(s,1.08,s);obj.rotation.y=i;return 0x114539})
-batch(new T.ConeGeometry(1,1,5),mat,1250,i=>{
- let t=i/1250,a=i*2.4,d=(.05+1.48*t)*(.85+.15*Math.cos(t*66)),s=.08+.12*t;
- obj.position.set(Math.sin(a)*d,2.39-t*4.91,Math.cos(a)*d);
- obj.rotation.set(.4+t*1.45,a,0,'YXZ');obj.scale.set(s,s*3.2,s);return [0x164435,0x215744,0x316856,0x103f38,0x447563][i%5]})
-const sphere=new T.SphereGeometry(1,14,10);
-function place(t,a){let d=.26+1.64*t;obj.position.set(d*Math.sin(a),2.21-t*4.69,d*Math.cos(a))}
-let balls=batch(sphere,new T.MeshStandardMaterial({metalness:.45,roughness:.23}),52,i=>{
- place(.08+.91*i/52,i*2.4);obj.scale.setScalar(.094+.035*(i%2));return [0xc23132,0xf5bd54,0xffecd4][i%3]})
-let dots=[];
-batch(sphere,new T.MeshBasicMaterial(),176,i=>{
- let t=Math.sqrt((i+1)/176);place(t,t*39);dots.push(...obj.position.toArray());obj.scale.setScalar(.038);return 0xffeb9d})
-const tex=document.createElement('canvas');tex.width=tex.height=64;let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(32,32,0,32,32,32);
-g.addColorStop(0,'#fff');g.addColorStop(.24,'#ffad4266');g.addColorStop(1,'#ff990000');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
-let map=new T.CanvasTexture(tex);
-let glow=new T.PointsMaterial({map,size:.49,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-root.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(dots,3)),glow));
-let shape=new T.Shape();
-for(let i=0;i<10;i++){let a=i*Math.PI/5,d=i%2?.15:.36;shape[i?'lineTo':'moveTo'](d*Math.sin(a),d*Math.cos(a))}
-shape.closePath();
-let star=new T.Mesh(new T.ExtrudeGeometry(shape,{depth:.1,bevelSize:.025,bevelThickness:.04}),new T.MeshStandardMaterial({color:0xffcf54,emissive:0xc87c12}));
-star.position.y=2.65;root.add(star);
-let halo=new T.Sprite(new T.SpriteMaterial({map,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));halo.position.y=2.65;halo.scale.setScalar(1.6);root.add(halo);
+let rng=87413;
+const rnd=()=> (rng=rng*16807%2147483647)/2147483647;
+const coords=[],targets=[],tints=[],params=[],tau=2*Math.PI;
+function particle(x,y,z,size,c,kind){
+ coords.push(x,y,z);color.set(c);tints.push(color.r,color.g,color.b);
+ let a=rnd()*tau,l=.958+.08*rnd();
+ if(rnd()<.64){
+  let x,y;
+  do{x=rnd()*2.3-1.15;y=rnd()*2.3-1}while((x*x+y*y-1)**3>x*x*y**3);
+  targets.push(x*1.51,y*1.36-.22,.4*(rnd()-.5))
+ }else{
+  a=Math.acos(2*rnd()-1)*(rnd()<.5?-1:1);
+  targets.push(1.71*l*Math.sin(a)**3+.06*(rnd()-.5),l*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)+2)*.105,.38*(rnd()-.5))
+ }
+ params.push(size,rnd(),kind);
+}
+// Layered whorls of curved, branching pine sprays.
+for(let j=0;j<22;j++){
+ let t=(j+1)/22,branches=9+Math.floor(t*24);
+ for(let k=0;k<branches;k++){
+  let angle=k*tau/branches+j*2.4,span=(.09+1.62*t)*(.8+rnd()*.26),base=2.42-t*4.5+rnd()*.13;
+  for(let n=0;n<(innerWidth<600?54:84);n++){
+   let f=Math.sqrt(rnd()),d=f*span,a=angle+(rnd()-.5)*.36*(1.3-f)+.07*Math.sin(f*5);
+   let y=base-.42*f+.12*Math.sin(6*f)+rnd()*.24;
+   particle(d*Math.sin(a),y,d*Math.cos(a),.035+rnd()*.071,
+    f>.94&&rnd()<.2?0xb3ebda:[0x104537,0x135347,0x27816a,0x0a302d,0x429880][Math.floor(rnd()*5)],0)
+  }
+ }
+}
+for(let i=0;i<4400;i++){
+ let t=Math.sqrt(rnd()),a=t*33+.65,d=.13+1.69*t,band=i<2700;
+ if(!band){a=rnd()*tau;d*=.66+rnd()*.57}
+ let drift=band?(rnd()-.5)*(.03+.14*rnd()):0;
+ particle(d*Math.sin(a),2.29-4.83*t+drift+.1*Math.sin(2*a),d*Math.cos(a),.025+rnd()**3*.105,
+ [0xffb44b,0xffe6ad,0xfff4cb,0xff9761][i%4],i%16===0?2:1)
+}
+for(let i=0;i<470;i++){
+ let a=rnd()*tau,t=rnd(),d=.3+t*1.75+rnd()*.88;
+ particle(d*Math.sin(a),2.6-t*5.42,d*Math.cos(a),.026+rnd()*.077,i%3?0xffd590:0xfff9ec,3)
+}
+// Reassign evenly spaced pine particles to the strokes of CY.
+for(let i=0;i<800;i++){
+ const j=3*i*20,u=i%400/400;
+ let x,y;
+ if(i<400){
+  const a=.72+u*(tau-1.44);
+  x=-.41+.312*Math.cos(a);y=.06+.375*Math.sin(a)
+ }else{
+  const arm=u<.34?0:u<.68?1:2;
+  const f=arm===2?(u-.68)/.32:(u-arm*.34)/.34;
+  x=.39+(arm===2?0:(arm?1:-1)*.306*(1-f));
+  y=arm===2?.016-.33*f:.433-.417*f
+ }
+ targets[j]=x+.032*(rnd()-.5);targets[j+1]=y+.032*(rnd()-.5);targets[j+2]=.53
+}
+const geo=new T.BufferGeometry();
+for(const [name,data] of Object.entries({position:coords,target:targets,tint:tints,params}))geo.setAttribute(name,new T.Float32BufferAttribute(data,3));
+const U={time:{value:0},phase:{value:0},unit:{value:1},burst:{value:0}};
+const dust=new T.Points(geo,new T.ShaderMaterial({transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:U,
+vertexShader:`
+attribute vec3 target,tint,params;
+uniform float time,phase,unit,burst;
+varying vec3 col;
+varying float strength,kind;
+void main(){
+ float s=params.y;
+ kind=params.z;
+ float m=smoothstep(.24*s,.74+.24*s,phase);
+ vec3 p=(modelMatrix*vec4(position,1.)).xyz;
+ if(kind>2.5)p+=.13*vec3(sin(time+s*44.),cos(time*.7+s*55.),0.);
+ vec3 endPos=target*(1.+.025*sin(time*4.));
+ p=mix(p,endPos,m)+sin(m*3.14159)*vec3(sin(38.*s+time),cos(47.*s+time),sin(s*60.))*(.25+s*.94);
+ vec4 v=viewMatrix*vec4(p,1.);
+ gl_Position=projectionMatrix*v;
+ float twinkle=.68+.32*sin(time*(1.6+s*2.)+s*617.);
+ float pine=1.-step(.5,kind);
+ col=mix(tint,mix(vec3(1.,.12,.24),vec3(1.,.52,.29),s*s),m);
+ strength=mix(mix(.94,.95,m)*twinkle*(1.+burst*2.),mix(.31,.17,m),pine);
+ float sz=mix(params.x,mix(.112,.049,pine),m);
+ float reveal=smoothstep(.65,1.,m);
+ if(target.z>.45){
+   col=mix(col,vec3(1.,.79,.38),reveal);
+   strength=mix(strength,.55+.55*twinkle,reveal);
+   sz=mix(sz,.072,reveal);
+ }else{
+   float center=length((target.xy-vec2(0.,.06))*vec2(1.,1.38));
+   strength*=1.-.96*reveal*(1.-smoothstep(.79,1.16,center));
+ }
+ gl_PointSize=max(1.,unit*sz*(kind>1.5&&kind<2.5?4.:1.)/(-v.z));
+}`,
+fragmentShader:`
+varying vec3 col;
+varying float strength,kind;
+void main(){
+ vec2 q=abs(gl_PointCoord*2.-1.);
+ float d=length(q);
+ float light=exp(-5.*d*d);
+ if(kind>.5)light=exp(-6.*d*d)*.56+2.*exp(-42.*d*d);
+ if(kind>1.5&&kind<2.5)light=exp(-5.*d*d)*.23+exp(-28.*min(q.x,q.y)-2.*d)+3.*exp(-155.*d*d);
+ gl_FragColor=vec4(col,strength*light);
+}`}));
+scene.add(dust);
+const balls=batch(new T.SphereGeometry(1,16,12),new T.MeshStandardMaterial({metalness:.32,roughness:.21,transparent:true}),48,i=>{
+ let t=Math.sqrt((i+1)/49),a=i*2.4,d=.09+t*1.55;obj.position.set(d*Math.sin(a),2.25-t*4.7,d*Math.cos(a));obj.scale.setScalar(.048+rnd()*.048);return [0xc83341,0xffce74,0xf7e7bd][i%3]});
+const facets=[],colors=[];
+function tip(i){let a=i*Math.PI/5,d=i%2?.145:.345;return [d*Math.sin(a),d*Math.cos(a),0]}
+for(let i=0;i<10;i++){
+ facets.push(0,0,.14,...tip(i+1),...tip(i));
+ for(let c of [0xfffada,i%2?0xffbd44:0xfff7b1,i%2?0xff9627:0xffdf76])colors.push(...color.set(c).toArray())
+}
+const shape=new T.BufferGeometry();shape.setAttribute('position',new T.Float32BufferAttribute(facets,3));shape.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+let star=new T.Mesh(shape,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));star.position.y=2.62;scene.add(star);
+const tex=document.createElement('canvas');tex.width=tex.height=128;
+let ctx=tex.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
+g.addColorStop(0,'#fffdda');g.addColorStop(.26,'#ffb83399');g.addColorStop(1,'#ff842000');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+let halo=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(tex),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));halo.position.set(0,2.62,-.15);scene.add(halo);
+let began=-Infinity;
+function wish(){began=performance.now();box.dataset.effect='heart'}
+function overStar(e){
+ const rect=box.getBoundingClientRect(),s=star.position.clone().project(cam);
+ return Math.hypot(e.clientX-rect.left-rect.width/2,e.clientY-rect.top-(1-s.y)*rect.height/2)<Math.max(26,rect.height*.078)
+}
 let pts=new Map(),zoom=1,until=0,prev=0,dist=0,start,drag=false;
 function resize(){let w=box.clientWidth,h=box.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(w,h,false);cam.aspect=w/h;cam.zoom=zoom*Math.min(1,cam.aspect*1.52);cam.updateProjectionMatrix()}
-function scale(v){zoom=Math.max(.76,Math.min(1.35,v));resize()}
+function scale(v){zoom=Math.max(.76,Math.min(1.07,v));resize()}
 function gap(){let [a,b]=pts.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);start=e;drag=pts.size>1;if(drag)dist=gap()};
-box.onpointermove=e=>{let old=pts.get(e.pointerId);if(!old)return;pts.set(e.pointerId,e);
+box.onpointermove=e=>{let old=pts.get(e.pointerId);if(!old){box.style.cursor=overStar(e)?"pointer":"grab";return}pts.set(e.pointerId,e);
 if(pts.size>1){let d=gap();if(dist)scale(zoom*d/dist);dist=d}
 else{root.rotation.y+=(e.x-old.x)*.013;if(Math.hypot(e.x-start.x,e.y-start.y)>5)drag=true}};
 box.onpointercancel=e=>pts.delete(e.pointerId);
-box.onpointerup=e=>{pts.delete(e.pointerId);if(!drag)until=performance.now()+1250};
+box.onpointerup=e=>{pts.delete(e.pointerId);if(!drag&&overStar(e))wish();else if(!drag)until=performance.now()+1250};
 box.onwheel=e=>{e.preventDefault();scale(zoom-e.deltaY*.001)};
-box.onkeydown=e=>{if(e.key.startsWith('Arrow'))root.rotation.y+=e.key==='ArrowLeft'?-.35:.35;else if(['+','=','-'].includes(e.key))scale(zoom+(e.key==='-'?-.1:.1));else if(e.key==='Enter')until=performance.now()+1250};
+box.onkeydown=e=>{if(e.key.startsWith('Arrow'))root.rotation.y+=e.key==='ArrowLeft'?-.35:.35;else if(['+','=','-'].includes(e.key))scale(zoom+(e.key==='-'?-.1:.1));else if(e.key==='Enter')wish()};
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function render(t){requestAnimationFrame(render);if(vault.classList.contains("done")||document.hidden||t-prev<33||box.getBoundingClientRect().bottom<0)return;
 if(!pts.size&&!reduce)root.rotation.y+=Math.min(50,t-prev)*.00012;prev=t;
-let pulse=Math.max(0,(until-t)/1250);glow.size=.46+pulse*.86+(reduce?0:.05*Math.sin(t*.003));halo.scale.setScalar(1.6+pulse*2);star.rotation.y=-root.rotation.y;r.render(scene,cam)}
+
+let age=(t-began)/1000;
+let phase=reduce?(age<3?1:0):Math.max(0,Math.min(1,age/1.95,(6-age)/1.9));
+if(age>=6)box.dataset.effect='tree';
+U.time.value=reduce?0:t*.001;
+U.phase.value=phase;U.burst.value=Math.max(0,(until-t)/1250);
+U.unit.value=box.height*cam.projectionMatrix.elements[5]*.5;
+dust.rotation.y=root.rotation.y;
+balls.material.opacity=Math.max(0,1-phase*3);balls.visible=balls.material.opacity>0;
+halo.scale.setScalar(1.65+.14*Math.sin(U.time.value*2)+.5*phase);
+r.render(scene,cam)}
 resize();window.addEventListener('resize',resize);render(100);document.body.classList.add('ready')
 }
 </script>
