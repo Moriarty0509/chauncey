@@ -304,12 +304,12 @@ el('back').onclick=()=>reading.close();
 reading.onclose=()=>{first.classList.remove('unwrapped');first.focus({preventScroll:true})};
 
 const second=shelves.children[1],newYearCard=el('newYearCard');
-// The fireworks preview must never change the actual gift deadline.
+const previewGift=new URLSearchParams(location.search).get('preview')==='fireworks';
 const newYearUnlock=new Date(2027,0,1).getTime();
 const envelopeIcon=second.querySelector('svg > g:last-child');
 const padlock=shelves.children[2].querySelector('svg > g:last-child').cloneNode(true);
 function syncGift(){
- const locked=Date.now()<newYearUnlock;
+ const locked=!previewGift&&Date.now()<newYearUnlock;
  if(locked!==second.disabled||!second.hasAttribute('title')){
    second.disabled=locked;
    const label=locked?'2027 年 1 月 1 日零点开启':'打开元旦碎碎念';
