@@ -24,7 +24,7 @@
     w=sky.clientWidth;h=sky.clientHeight;
     const c=fit(sky,Math.min(devicePixelRatio,1.6));
     fit(light,1);
-    fit(dial,Math.min(devicePixelRatio,2));
+    if(dial.clientWidth)fit(dial,Math.min(devicePixelRatio,2));
     c.fillStyle='#030514';c.fillRect(0,0,w,h);
     const span=Math.min(w*.79,h*.88);
     cloud(c,w*.22,h*.26,span,'#24357690');
@@ -80,65 +80,80 @@
     lastKey='';
   }
 
-  // Sample each numeral once. Keep stable digits still while new dots settle.
-  const mask=document.createElement('canvas');
-  mask.width=80;mask.height=120;
-  const m=mask.getContext('2d',{willReadFrequently:true});
-  m.font='bold 120px Arial,sans-serif';m.textAlign='center';
-  const glyphs=Array.from({length:10},(_,i)=>{
-    m.clearRect(0,0,80,120);m.fillText(String(i),40,103);
-    const pixels=m.getImageData(0,0,80,120).data,points=[];
-    for(let y=0;y<120;y+=4)for(let x=0;x<80;x+=4){
-      if(pixels[(y*80+x)*4+3]>100)points.push([x-40,y-60,random(),random()]);
-    }
-    return points;
-  });
   let cells=[],celebrate=false,settled=false;
+  const header=sky.parentElement, replay=get('replay');
+  const preview=new URLSearchParams(location.search).get('preview')==='fireworks';
+  const deadline=preview?Date.now()+10000:new Date(2027,0,1).getTime();
+  let lastNumber=0,mode='';
+  function change(next){
+    if(mode===next)return;
+    mode=next;header.dataset.mode=next;
+    get('message').hidden=next!=='end';
+    replay.hidden=next!=='end'||reduce.matches;
+    if(next==='last')fit(dial,Math.min(devicePixelRatio,2));
+  }
+  function launch(){
+    celebrate=true;get('year').textContent='2027';
+    change('show');
+    if(reduce.matches||!window.festival)change('end');
+    else festival.start(()=>change('end'));
+  }
+  replay.onclick=launch;
+  header.addEventListener('click',e=>{
+    if(celebrate&&!reduce.matches&&!e.target.closest('button'))window.festival?.tap(e.clientX,e.clientY)
+  });
   function update(now){
-    const year=now.getFullYear();
-    const midnight=new Date(year,0,1);
-    celebrate=now-midnight<60000;
-    const seconds=celebrate?0:Math.ceil((new Date(year+1,0,1)-now)/1000);
+    if(celebrate){
+      if(reduce.matches){window.festival?.stop();change('end')}
+      replay.hidden=reduce.matches||mode!=='end';
+      return;
+    }
+    const seconds=Math.ceil((deadline-now.getTime())/1000);
+    if(seconds<=0){launch();return}
+    if(seconds<=10){
+      change('last');
+      if(seconds!==lastNumber){
+        lastNumber=seconds;lastTick=performance.now();settled=false;
+        dial.setAttribute('aria-label',seconds+'秒');
+      }
+      return;
+    }
+    const year=2026;
     const parts=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
     const key=year+'-'+seconds;
     if(key===lastKey)return;
     get('year').textContent=celebrate?year:year+1;
     get('message').hidden=!celebrate;
-    get('units').style.display=celebrate?'none':'grid';
+    get('units').style.removeProperty('display');
     dial.setAttribute('aria-label',celebrate?'新年快乐':parts.map((n,i)=>n+'天时分秒'[i]).join(''));
-    const prev=cells;
-    cells=parts.map((n,i)=>{
-      const value=String(n).padStart(2,'0');
-      return Array.from(value,(ch,j)=>({
-        ch,x:120+i*240+(j-(value.length-1)/2)*(value.length===3?67:80),
-        scale:value.length===3?.85:1,
-        moved:!!lastKey&&prev[i]?.[j]?.ch!==ch
-      }));
-    });
+    cells=parts.map(n=>String(n).padStart(2,'0'));
     lastKey=key;lastTick=performance.now();settled=false;
   }
   function digits(t){
-    const c=dial.getContext('2d');
-    c.setTransform(dial.width/960,0,0,dial.height/160,0,0);
-    c.clearRect(0,0,960,160);
-    const scatter=reduce.matches?0:Math.max(0,1-(t-lastTick)/430)**3;
-    for(let i=0;i<4;i++){
-      if(i){
-        for(const y of [65,95]){
-          cloud(c,i*240,y,13,'#ffb23b88');
-          c.fillStyle='#ffe0a5';c.fillRect(i*240-3,y-3,6,6);
+    const c=dial.getContext('2d'),size=lastNumber?210:960,height=lastNumber?210:160;
+    c.setTransform(dial.width/size,0,0,dial.height/height,0,0);
+    c.clearRect(0,0,size,height);
+    const fade=reduce.matches?0:Math.max(0,1-(t-lastTick)/430)**3;
+    c.save();
+    c.textAlign='center';c.textBaseline='middle';
+    const ink=c.createLinearGradient(0,height*.14,0,height*.88);
+    ink.addColorStop(0,'#fffef5');ink.addColorStop(.52,'#fff2d6');ink.addColorStop(1,'#ffca83');
+    c.fillStyle=ink;c.shadowColor='#ffc06880';c.shadowBlur=Math.min(16,dial.width*.016);
+    if(lastNumber){
+      c.globalAlpha=fade*.6;c.strokeStyle='#ffdf9f';c.lineWidth=.75;
+      c.beginPath();c.arc(105,105,102-25*fade,0,tau);c.stroke();
+      c.globalAlpha=1;c.font=(134+6*fade)+'px Georgia, serif';
+      c.fillText(String(lastNumber),105,112,170);
+    }else{
+      cells.forEach((value,i)=>{
+        c.font='112px Georgia, serif';
+        c.fillText(value,120+i*240,86,190);
+        if(i)for(const y of [62,96]){
+          c.beginPath();c.arc(i*240,y,4,0,tau);c.fill()
         }
-      }
-      for(const cell of cells[i]){
-        const drift=cell.moved?scatter:0;
-        for(const [x,y,a,b] of glyphs[cell.ch]){
-          const px=cell.x+x*cell.scale+(a-.5)*drift*90,py=80+y+(b-.5)*drift*110;
-          c.fillStyle=a<.12?'#ffca81':a<.32?'#bcd9ff':'#fff9ea';
-          const r=1.45+.54*b;
-          c.beginPath();c.arc(px,py,r,0,tau);c.fill();
-        }
-      }
+      });
     }
+    c.restore();
   }
   function sparkle(t){
     const c=light.getContext('2d');
@@ -150,26 +165,18 @@
       c.fillRect(x-size*1.6,y,size*3.2,1);c.fillRect(x,y-size*1.6,1,size*3.2);
     }
     c.globalAlpha=1;
-    if(celebrate&&!reduce.matches){
-      for(let i=0;i<150;i++){
-        const f=(t/2400+i*.013)%1,a=i*2.4;
-        c.fillStyle=i%2?'#ffdb87':'#ffc3ea';c.globalAlpha=1-f;
-        c.fillRect(w*(.5+.65*f*Math.cos(a)),h*(.5+.6*f*Math.sin(a)),3,3);
-      }
-      c.globalAlpha=1;
-    }
   }
   function run(){
     cancelAnimationFrame(frame);clearTimeout(timer);
     if(document.hidden||get('vault').open)return;
     const t=performance.now(), now=new Date();
     update(now);
-    if(!settled||!previous){digits(t);settled=reduce.matches||t-lastTick>=430;}
+    if(!celebrate&&(!settled||!previous)){digits(t);settled=reduce.matches||t-lastTick>=430;}
     if(!previous||t-previous>65){sparkle(reduce.matches?0:t);previous=t}
-    if(reduce.matches)timer=setTimeout(run,1010-now.getMilliseconds());
+    if(reduce.matches)timer=setTimeout(run,celebrate?1000:Math.max(16,(deadline-now.getTime())%1000+10));
     else frame=requestAnimationFrame(run);
   }
-  function sync(){previous=0;run()}
+  function sync(){window.festival?.pause(document.hidden||get("vault").open);previous=0;run()}
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(get('vault'),{attributes:true,attributeFilter:['open']});
   if(reduce.addEventListener)reduce.addEventListener('change',sync);
@@ -178,3 +185,4 @@
   window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{galaxy();sync()},140)});
   galaxy();run();
 })();
+

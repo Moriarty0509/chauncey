@@ -7,35 +7,41 @@
 | 搜索词 | 修改位置 |
 | --- | --- |
 | galaxy.js 的 galaxy、sparkle | 绘制静态银河和闪烁星点 |
-| update、digits、run | 设备时区倒计时、粒子数字、暂停与恢复 |
+| update、digits、run | 设备时区倒计时、柔光数字、暂停与恢复 |
 | index.html 的 #moment、#digits | 年份、时间单位和新年寄语 |
 | mail.onclick、finish()、#vault | 信封、月亮、星空、跳过动画与礼物柜 |
 | palette、box.disabled、first.onclick | 九个礼物的配色、启用状态和第一格行为 |
 | #caption、caption.textContent | 默认英文寄语与打开后的标题、日期 |
 | id="paper"、#reading、#letter h1:before | 原信模板、海报背景与信纸日期。日期另见第一格点击逻辑 |
-| music.onclick、id="bgm" | 播放、暂停及音频路径 |
+| music.onclick、id="bgm" | 播放、暂停及音频路径（./woyuanyi.mp3） |
 
 ## 首页维护
 
-部署 index.html 和 galaxy.js。旧版雪景脚本和 Three.js 不再加载。银河在窗口大小变化时重绘，页面隐藏或礼物柜打开时暂停动画。计时按当前时间重算，避免后台挂起造成漂移。
+部署 index.html、galaxy.js、fireworks.js。galaxy.js 的 deadline 固定为设备当地 2027 元旦，preview=fireworks 仅供预览。fireworks.js 的 schedule 控制齐射时间，burst 控制形状和变色，palette 管理色板，ink 负责 CY 余烬运动，lake 画水面倒影，pause 在后台和礼物柜期间冻结演出，start 从头播放。旧版雪景脚本和 Three.js 不再加载。银河在窗口大小变化时重绘，页面隐藏或礼物柜打开时暂停动画。计时按当前时间重算，避免后台挂起造成漂移。
+
+## 第二封信
+
+syncGift 使用独立的本地时间门槛，预览不解锁。跨年需分别测试柜内、刷新、前后台切换。静态页面只控制入口，源码和图片公开可见。
+
+#newYearCard 使用 qianshou.jpg，#newLetter 保存正文。只读展示，无草稿编辑器。
 
 ## 待确认的方向
 
-1. 第二至第九格尚无内容。以后增加礼物时，同时配置按钮文案、可用状态、点击动作与返回逻辑。
+1. 第三至第九格尚无内容。以后增加礼物时，同时配置按钮文案、可用状态、点击动作与返回逻辑。
 2. 照片挂件、日期文字编辑和两人云端同步尚未实现。此前选定云端方向，考虑 Supabase。当前没有后端。实现前先确定两人身份、私有存储和访问策略，禁止把服务端密钥放到网页中。
 3. 优先补测 iPhone Safari、Android Chrome 的触控、音频、横屏和粒子性能。
 
 ## 回归检查
 
-- 模拟当地 12 月 31 日 23:59:59、元旦零点和 00:01:01。检查年份、祝福、三位数天数和减少动态效果。
-- 检查横竖屏、音乐按钮、开信和跳过、第一格原信和海报、八格禁用、返回星空后倒计时恢复。
+- 模拟当地 12 月 31 日 23:59:59、元旦零点和 00:01:01。检查年份、祝福、不再重启倒计时、刷新整场重播和减少动态效果。
+- 检查横竖屏、音乐按钮、开信和跳过、第一格原信和海报、第二格牵手照片与完整信件，七格禁用、返回星空后恢复当前场景。
 
 ## 发布与恢复
 
 在开发分支运行 git status 和 git diff --stat。只暂存这次需要发布的文件，例如：
 
 ```sh
-git add index.html galaxy.js README.md DEVELOPMENT.md CHANGELOG.md
+git add index.html galaxy.js fireworks.js README.md DEVELOPMENT.md CHANGELOG.md
 git diff --cached --stat
 git commit -m "Update galaxy countdown"
 git push -u origin HEAD
@@ -50,3 +56,4 @@ git archive --format=zip -o original-letter.zip "750cd7e~1" index.html
 ```
 
 恢复旧首页会同时恢复当时的功能和资源引用。不要把本地备份压缩包提交到公开仓库。
+
