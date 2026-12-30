@@ -13,11 +13,17 @@
 | palette、box.disabled、first.onclick | 九个礼物的配色、启用状态和第一格行为 |
 | #caption、caption.textContent | 默认英文寄语与打开后的标题、日期 |
 | id="paper"、#reading、#letter h1:before | 原信模板、海报背景与信纸日期。日期另见第一格点击逻辑 |
-| music.onclick、id="bgm" | 播放、暂停及音频路径（./woyuanyi.mp3） |
+| music.onclick、id="bgm" | 播放、暂停及音频路径（触屏或窄屏优先 ./woyuanyi-mobile.mp3，加载失败回退 ./woyuanyi.mp3） |
 
 ## 首页维护
 
 部署 index.html、galaxy.js、fireworks.js。galaxy.js 的 deadline 固定为设备当地 2027 元旦，preview=fireworks 仅供预览。fireworks.js 的 schedule 控制齐射时间，burst 控制形状和变色，palette 管理色板，ink 负责 CY 余烬运动，lake 画水面倒影，pause 在后台和礼物柜期间冻结演出，start 从头播放。旧版雪景脚本和 Three.js 不再加载。银河在窗口大小变化时重绘，页面隐藏或礼物柜打开时暂停动画。计时按当前时间重算，避免后台挂起造成漂移。
+
+### 手机烟花性能
+
+短边小于 660 CSS 像素或主指针为粗略触控时，烟花层使用 1 倍分辨率。岸景在尺寸变化后重建，倒影按帧取样一次。持续慢帧时 light 会减少新粒子并简化拖尾和倒影，恢复后自动调回。CY 粒子单独保留。
+
+性能复测时让演出自然播放，重点看 38–43 秒的 CY 和 54–58 秒的七束金柳。不要直接跳到末尾做帧率对比，跳时会把之前的烟花同时发射。真机还需测试边播放音乐边点屏幕、横竖屏切换和后台返回。
 
 ## 第二封信
 
