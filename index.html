@@ -149,7 +149,7 @@ header[data-mode=end] #year{display:block}
 #message{font-size:clamp(26px,6vw,54px);text-shadow:0 0 25px #ffb568,0 2px 8px #000}
 header[data-mode=end] #moment{animation:appear 1.6s both}
 @media(prefers-reduced-motion:reduce){header[data-mode=end] #moment{animation:none}}
-</style><script defer src="./fireworks.js?v=322c583a"></script><script defer src="./galaxy.js"></script><style>
+</style><script defer src="./fireworks.js?v=50fb41ed"></script><script defer src="./galaxy.js"></script><style>
 #newYearCard{width:min(92vw,620px);max-height:90svh;border-radius:18px;color:#50352b;background:#fff9ec;box-shadow:0 20px 80px #0009}
 #newYearCard::backdrop{background:linear-gradient(#06132999,#061329aa),url('./qianshou.jpg') center/cover}
 #newYearCard article{position:relative;isolation:isolate;padding:0 clamp(18px,4vw,36px) 12px}
@@ -208,12 +208,12 @@ header[data-mode=end] #moment{animation:appear 1.6s both}
 </div>
 
 </template>
-<audio id="bgm" loop preload="none" src="./woyuanyi.mp3"></audio><script>
+<audio id="bgm" loop preload="none" src="./woyuanyi.mp3?v=dbf85b5b"></audio><script>
 const el=id=>document.getElementById(id),music=el('music'),audio=el('bgm');
 const playLabel='♫　播放音乐';
 let wanted=false;
 const compact=matchMedia('(pointer: coarse), (max-width: 900px)').matches;
-if(compact)audio.src='./woyuanyi-mobile.mp3';
+if(compact)audio.src='./woyuanyi-mobile.mp3?v=d20a57df';
 function playMusic(){
   wanted=true;
   music.textContent='加载中…';
@@ -235,8 +235,8 @@ audio.onwaiting=()=>{if(wanted)music.textContent='缓冲中…'};
 audio.onpause=()=>{if(audio.paused&&!audio.error){wanted=false;music.textContent=playLabel}};
 audio.onerror=()=>{
   if(!wanted)return;
-  if(audio.src.endsWith('/woyuanyi-mobile.mp3')){
-    audio.src='./woyuanyi.mp3';
+  if(new URL(audio.src).pathname.endsWith('/woyuanyi-mobile.mp3')){
+    audio.src='./woyuanyi.mp3?v=dbf85b5b';
     playMusic();
   }else{
     wanted=false;

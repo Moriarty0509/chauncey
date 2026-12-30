@@ -11,19 +11,28 @@
     w=canvas.clientWidth;h=canvas.clientHeight;span=Math.min(w,h);mobile=span<660||matchMedia('(pointer: coarse)').matches;
     shore=null;light=false;slow=0;
     reflection.width=Math.ceil(w*.5);reflection.height=Math.ceil(h*.22);
-    const d=Math.min(devicePixelRatio,mobile?1:1.25);
+    // Preserve fine streaks on high-density phones. Limit large tablet buffers.
+    const d=Math.min(devicePixelRatio,mobile?Math.min(2,Math.max(1,Math.sqrt(1450000/(w*h)))):1.25);
     canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
   }
   window.addEventListener('resize',resize);resize();
   const sprites={};
   function glow(x,y,size,color,alpha){
-    if(!sprites[color]){
+    const key=mobile?'fine'+color:color;
+    if(!sprites[key]){
       const img=document.createElement('canvas');img.width=img.height=64;
       const c=img.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);
-      g.addColorStop(0,'#fffce8');g.addColorStop(.14,color);g.addColorStop(.39,color+'55');g.addColorStop(1,color+'00');
-      c.fillStyle=g;c.fillRect(0,0,64,64);sprites[color]=img;
+      g.addColorStop(0,'#fffce8');
+      if(mobile){
+        g.addColorStop(.10,'#fff8de');g.addColorStop(.18,color);
+        g.addColorStop(.32,color+'42');g.addColorStop(.58,color+'16');
+      }else{
+        g.addColorStop(.14,color);g.addColorStop(.39,color+'55');
+      }
+      g.addColorStop(1,color+'00');
+      c.fillStyle=g;c.fillRect(0,0,64,64);sprites[key]=img;
     }
-    ctx.globalAlpha=alpha;ctx.drawImage(sprites[color],x-size,y-size,size*2,size*2);
+    ctx.globalAlpha=alpha;ctx.drawImage(sprites[key],x-size,y-size,size*2,size*2);
   }
   function line(x,y,x1,y1,color,a,size){
     ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=size;
@@ -79,7 +88,7 @@
       -p.dx*curl+Math.cos(p.seed*37)*1.5+fade*fade*span*p.seed*.24;
     const c=mix>.35?gold:p.color,alpha=(1-fade)*(.72+.25*Math.sin(7*clock+47*p.seed));
     if(p.px!==undefined&&mix<1)line(x,y,p.px,p.py,c,alpha*.64,1);
-    p.px=x;p.py=y;glow(x,y,3+p.seed*4,c,alpha);
+    p.px=x;p.py=y;glow(x,y,mobile?2.5+p.seed*3:3+p.seed*4,c,alpha);
     return fade<1
   }
   function lake(cacheOnly=false){
